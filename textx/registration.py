@@ -1,13 +1,9 @@
-"""
-Languages and generators registration and discovery API.
-"""
 
 from __future__ import annotations
 
 import fnmatch
 import sys
 
-# from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Callable
 
@@ -23,23 +19,6 @@ if TYPE_CHECKING:
 
 
 class LanguageDesc:
-    """
-    A class used in language registration/discovery.
-
-    Attributes:
-        name (str): the name/ID of the language (must be unique)
-        pattern (str): filename pattern for models (e.g. "*.data")
-        description (str): A short description of the language
-        metamodel (callable): A callable that returns configured meta-model
-            or the metamodel itself (if a single specific instance is
-            desired)
-        project_name (str): Read-only attribute available on registrations from
-            `pyproject.toml`. Keeps the Python project name of the project that
-            registered this language.
-        project_version (str): Read-only attribute available on registrations
-            from `pyproject.toml`. Keeps the Python project name of the project that
-            registered this language.
-    """
 
     def __init__(
         self,
@@ -58,9 +37,6 @@ class LanguageDesc:
 
 @dataclass
 class GeneratorParam:
-    """
-    Generator custom parameter definition.
-    """
 
     name: str
     description: str
@@ -68,26 +44,6 @@ class GeneratorParam:
 
 
 class GeneratorDesc:
-    """
-    A class used in generators registration/discovery.
-
-    Attributes:
-        language (str): The name/ID of the language this generator is for.
-                        If the generators is generic (applicable to any model)
-                        use "any".
-        target (str): A short name of the target stack/technology.
-        description (str): A short description of the generator.
-        generator (callable): A callable of the form:
-                              def generator(metamodel, model, output_path,
-                                            overwrite, debug, **custom_args)
-        project_name (str): Read-only attribute available on registrations from
-            `pyproject.toml`. Keeps the Python project name of the project that
-            registered this generator.
-        project_version (str): Read-only attribute available on registrations
-            from `pyproject.toml`. Keeps the Python project name of the project that
-            registered this language.
-        custom_args (dict): Custom parameters used by the generator.
-    """
 
     def __init__(
         self,
@@ -407,13 +363,7 @@ def generator(
     """
 
     def _generator(gen_f: Callable[..., Any]) -> GeneratorDesc:
-        return GeneratorDesc(
-            language=language,
-            target=target,
-            description=gen_f.__doc__ if gen_f.__doc__ is not None else "",
-            generator=gen_f,
-            custom_args=custom_args,
-        )
+        pass
 
     return _generator
 

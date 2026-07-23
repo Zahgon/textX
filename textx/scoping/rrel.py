@@ -4,48 +4,39 @@ from arpeggio import ZeroOrMore as ArpeggioZeroOrMore
 
 
 def rrel_id():
-    return _(r"[^\d\W]\w*\b")  # from lang.py
+    pass
 
 
 def rrel_parent():
-    return "parent", "(", rrel_id, ")"
+    pass
 
 
 def rrel_navigation():
-    from textx.lang import string_value
-
-    return [(Optional("~"), rrel_id), (Optional(string_value), "~", rrel_id)]
+    pass
 
 
 def rrel_brackets():
-    return "(", rrel_sequence, ")"
+    pass
 
 
 def rrel_dots():
-    return _(r"\.+")
+    pass
 
 
 def rrel_path_element():
-    return [rrel_parent, rrel_brackets, rrel_navigation]
+    pass
 
 
 def rrel_zero_or_more():
-    return rrel_path_element, "*"
+    pass
 
 
 def rrel_path():
-    return [
-        (
-            Optional(["^", rrel_dots]),
-            ArpeggioZeroOrMore([rrel_zero_or_more, rrel_path_element], "."),
-            [rrel_zero_or_more, rrel_path_element],
-        ),
-        ["^", rrel_dots],
-    ]
+    pass
 
 
 def rrel_sequence():
-    return ArpeggioZeroOrMore(rrel_path, ","), rrel_path
+    pass
 
 
 def rrel_expression():
@@ -176,7 +167,6 @@ class RRELNavigation(RRELBase):
             obj = get_model(obj)
 
         start = [obj]
-        # am I a root model node?
         if not hasattr(obj, "parent") and self.rrel_expression.importURI:
             if hasattr(obj, "_tx_model_repository"):
                 for m in obj._tx_model_repository.local_models:
@@ -377,7 +367,6 @@ class RRELZeroOrMore(RRELBase):
                 if isinstance(iobj, Postponed):
                     yield iobj, ilookup_list, imatched_path  # found postponed
                     return
-                # yield from
                 yield from get_from_zero_or_more(iobj, ilookup_list, imatched_path)
 
         prevent_doubles = set()
@@ -395,7 +384,6 @@ class RRELZeroOrMore(RRELBase):
 class RRELPath(RRELBase):
     def __init__(self, path_elements):
         super().__init__()
-        # print("create Path :" + str(path_elements))
         self.path_elements = path_elements
         if self.path_elements[0] == "^":
             self.path_elements[0] = RRELZeroOrMore(
@@ -478,65 +466,37 @@ class RRELExpression:
 
 class RRELVisitor(PTNodeVisitor):
     def visit_rrel_parent(self, node, children):
-        return RRELParent(children[0])
+        pass
 
     def visit_rrel_navigation(self, node, children):
-        if len(children) == 2:
-            if "string_value" in children.results:
-                return RRELNavigation(children[1], False, children[0])
-            else:
-                return RRELNavigation(children[1], False, None)
-        else:
-            return RRELNavigation(children[0], True, None)
+        pass
 
     def visit_rrel_brackets(self, node, children):
-        assert len(children) == 1  # a path
-        return RRELBrackets(children[0])
+        pass
 
     def visit_rrel_dots(self, node, children):
-        return RRELDots(len(node.value))
+        pass
 
     def visit_rrel_zero_or_more(self, node, children):
-        return RRELZeroOrMore(children[0])
+        pass
 
     def visit_rrel_path(self, node, children):
-        return RRELPath(children)
+        pass
 
     def visit_rrel_sequence(self, node, children):
-        return RRELSequence(children)
+        pass
 
     def visit_rrel_path_element(self, node, children):
-        assert len(children) == 1
-        return children[0]
+        pass
 
     def visit_rrel_expression(self, node, children):
-        if len(children) == 1:
-            return RRELExpression(children[0], "")
-        else:
-            flags = children[0][1:-1]  # see grammar
-            return RRELExpression(children[1], flags)
+        pass
 
     def visit_string_value(self, node, children):
-        return node.value[1:-1]
+        pass
 
 
 class ReferenceProxy:
-    """
-    This class describes a resolved reference of an RREL
-    with 'p'-flag set ('+p:'). It can be used similar to
-    a normally resolved reference concerning the following
-    semantics: getattr, setattr, delattr and '=='.
-
-    With this, a ReferenceProxy object is compatible with the
-    `textx.textx_isinstance` semantics.
-
-    It further provides
-     - an attribute '_tx_obj', corresponding
-       exactly to the resolved reference.
-     - an attribute '_tx_path', a list of objects
-       describing the path of named objects traversed
-       during reference resolution.
-    """
 
     def __init__(self, path):
         assert len(path) > 0
@@ -636,7 +596,6 @@ def find(obj, lookup_list, rrel_tree, obj_cls=None, split_string=".", use_proxy=
     """
     res = find_object_with_path(obj, lookup_list, rrel_tree, obj_cls, split_string)
     if type(res) is tuple:
-        # full path is in res[1]
         if use_proxy:
             return ReferenceProxy(res[1])
         else:
@@ -663,9 +622,6 @@ def create_rrel_scope_provider(rrel_tree_or_string, split_string=None, **kwargs)
     from textx.scoping.providers import ImportURI
 
     class RREL:
-        """
-        RREL scope provider
-        """
 
         def __init__(self, rrel_tree, split_string, use_proxy):
             """
@@ -716,9 +672,6 @@ def create_rrel_scope_provider(rrel_tree_or_string, split_string=None, **kwargs)
             )
 
     class RRELImportURI(ImportURI):
-        """
-        scope provider with ImportURI and RREL
-        """
 
         def __init__(
             self,
@@ -742,10 +695,6 @@ def create_rrel_scope_provider(rrel_tree_or_string, split_string=None, **kwargs)
             )
 
         def __call__(self, obj, attr, obj_ref):
-            # override `__call__`in order to ignore the `default ImportURI`
-            # implementation: Here, we just need to call the normal
-            # scope resolution of the RREL provider (+the `ModelLoader`
-            # feature of the `ImportURI` implementation):
             return self.scope_provider(obj, attr, obj_ref)
 
     if isinstance(rrel_tree_or_string, str):

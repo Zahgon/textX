@@ -50,50 +50,16 @@ def gen_file(
 
 @generator("textX", "dot")
 def metamodel_generate_dot(metamodel, model, output_path, overwrite, debug):
-    "Generating dot visualizations from textX grammars"
-
-    output_file = get_output_filename(model.file_name, output_path, "dot")
-    gen_file(
-        model.file_name,
-        output_file,
-        partial(metamodel_export, model, output_file),
-        overwrite,
-        success_message=f"To convert to png run "
-        f'"dot -Tpng -O {os.path.basename(output_file)}"',
-    )
+    pass
 
 
 @generator("any", "dot")
 def model_generate_dot(metamodel, model, output_path, overwrite, debug):
-    "Generating dot visualizations from arbitrary models"
-
-    output_file = get_output_filename(model._tx_filename, output_path, "dot")
-    gen_file(
-        model._tx_filename,
-        output_file,
-        partial(model_export, model, output_file),
-        overwrite,
-        success_message=f"To convert to png run "
-        f'"dot -Tpng -O {os.path.basename(output_file)}"',
-    )
+    pass
 
 
 @generator("textX", "PlantUML")
 def metamodel_generate_plantuml(
     metamodel, model, output_path, overwrite, debug, **custom_args
 ):
-    "Generating PlantUML visualizations from textX grammars"
-
-    output_file = get_output_filename(model.file_name, output_path, "pu")
-    linetype = custom_args.get("linetype")
-
-    gen_file(
-        model.file_name,
-        output_file,
-        partial(
-            metamodel_export, model, output_file, renderer=PlantUmlRenderer(linetype)
-        ),
-        overwrite,
-        success_message=f"To convert to png run "
-        f'"plantuml {os.path.basename(output_file)}"',
-    )
+    pass

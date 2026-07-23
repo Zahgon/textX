@@ -1,9 +1,3 @@
-#######################################################################
-# Name: scoping.py
-# Purpose: Helper module for scoping support functions.
-# Author: Pierre Bayerl
-# License: MIT License
-#######################################################################
 import re
 
 from textx import get_children, get_model
@@ -73,15 +67,7 @@ def get_list_of_concatenated_objects(def_obj, path_to_extension):
 
 
 def get_parser(model_obj):
-    """
-    Args:
-        model_obj: the model object of interest
-
-    Returns:
-        the parser associated with the element
-    """
-    the_model = get_model(model_obj)
-    return the_model._tx_parser
+    pass
 
 
 def get_recursive_parent_with_typename(obj, desired_parent_typename):
@@ -201,7 +187,6 @@ def get_unique_named_object_in_all_models(root, name):
 
     a = []
     for m in src:
-        # print("analyzing {}".format(m._tx_filename))
         a = a + get_children(lambda x: hasattr(x, "name") and x.name == name, m)
 
     assert len(a) == 1

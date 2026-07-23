@@ -1,6 +1,3 @@
-"""
-Export of textX based models and metamodels to dot file.
-"""
 
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Union
@@ -50,7 +47,6 @@ def dot_match_str(cls, other_match_rules=None):
     """
 
     def r(s):
-        # print("==>" + str(s) + " " + s.rule_name)
         if s.root and (
             s in visited
             or s.rule_name in ALL_TYPE_NAMES
@@ -62,7 +58,6 @@ def dot_match_str(cls, other_match_rules=None):
                 )
             )
         ):
-            # print("==> NAME " + s.rule_name)
             return s.rule_name
 
         visited.add(s)
@@ -79,15 +74,12 @@ def dot_match_str(cls, other_match_rules=None):
         elif isinstance(s, Optional):
             result = f"{r(s.nodes[0])}?"
         else:
-            # breakpoint()
-            # print("#### {}".format(s.__class__.__name__))
             result = "{}({})".format(
                 s.__class__.__name__, ",".join([r(x) for x in s.nodes])
             )
         return "{}{}".format(result, "-" if s.suppress else "")
 
     mstr = ""
-    # print("---------- "+str(cls))
     if not (cls.typ is RULE_ABSTRACT and cls.name != cls.peg_rule.rule_name):
         e = cls.peg_rule
         visited = set()
@@ -210,7 +202,6 @@ class DotRenderer(Renderer):
                 if attr.ref and attr.cls.name != "OBJECT":
                     pass
                 else:
-                    # If it is plain type
                     attrs += "{}: {}\\l".format(
                         attr.name,
                         attr_type if required else rf"optional\<{attr_type}\>",
@@ -222,7 +213,6 @@ class DotRenderer(Renderer):
     def render_attr_link(self, cls, attr):
         arrowtail = "arrowtail=diamond, dir=both, " if attr.cont else ""
         if attr.ref and attr.cls.name != "OBJECT":
-            # If attribute is a reference
             mult = attr.mult if attr.mult != MULT_ONE else ""
             return (
                 f"{id(cls)} -> "
@@ -251,7 +241,6 @@ set namespaceSeparator .
             trailer += "  Match rules:\n"
             trailer += "  |= Name  |= Rule details |\n"
             for cls in self.match_rules:
-                # print("-*-> " + cls.__name__)
                 trailer += "  | {} | {} |\n".format(  # noqa
                     cls.name,
                     dot_escape(dot_match_str(cls, self.match_rules)),  # reuse
@@ -287,8 +276,6 @@ set namespaceSeparator .
 
     def render_attr_link(self, cls, attr):
         if attr.ref and attr.cls.name != "OBJECT":
-            # If attribute is a reference
-            # mult = attr.mult if not attr.mult == MULT_ONE else ""
             arr = "*-->" if attr.cont else "-->"
             name = attr.name
             mult = f'"{attr.mult}"' if attr.mult != "1" else ""
@@ -343,11 +330,7 @@ def get_unified_classes(classes: List[TextXMetaClass]) -> Iterable[Cls]:
         )
         new_classes[cls._tx_fqn] = c
 
-    # resolve attributes
     for new_cls in new_classes.values():
-        # HACK: `if` in this comprehension is is a temporary fix for
-        #       test_import.py tests. Apparently, relative.fourth.Second is not
-        #       part of the meta-model but it should be.
         new_cls.attrs = [
             Attr(
                 attr.name,
@@ -362,7 +345,6 @@ def get_unified_classes(classes: List[TextXMetaClass]) -> Iterable[Cls]:
             if hasattr(attr.cls, "_tx_fqn") and attr.cls._tx_fqn in new_classes
         ]
 
-    # resolve inheritance
     for new_cls in new_classes.values():
         new_cls.inh_by = [
             new_classes[inh._tx_fqn] for inh in new_cls.inh_by if hasattr(inh, "_tx_fqn")
@@ -371,13 +353,10 @@ def get_unified_classes(classes: List[TextXMetaClass]) -> Iterable[Cls]:
             assert hasattr(new_cls.inh_from, "_tx_fqn")
             new_cls.inh_from = new_classes[new_cls.inh_from._tx_fqn]
 
-    # Raise attributes
     change = True
     while change:
         change = False
         for new_cls in new_classes.values():
-            # If there are same attributes in all inherited classes
-            # raise them to current class
             if new_cls.inh_by:
                 first = new_cls.inh_by[0]
                 for attr in first.attrs:
@@ -385,8 +364,6 @@ def get_unified_classes(classes: List[TextXMetaClass]) -> Iterable[Cls]:
                         if attr not in other.attrs:
                             break
                     else:
-                        # Attribute found in all inherited classes
-                        # Move it up
                         if attr.name not in [attr.name for attr in new_cls.attrs]:
                             new_cls.attrs.append(attr)
                         for inh in new_cls.inh_by:
@@ -466,7 +443,6 @@ def model_export_to_file(f, model=None, repo=None):
                                     )
                                     _export(list_obj)
                 else:
-                    # Plain attributes
                     if isinstance(attr_value, str) and attr_name != "name":
                         attr_value = dot_repr(attr_value)
 
@@ -479,7 +455,6 @@ def model_export_to_file(f, model=None, repo=None):
                                 f"{type(attr_value).__name__}={attr_value}\\l"
                             )
                     else:
-                        # Object references
                         if attr_value is not None:
                             f.write(
                                 f"{id(obj)} -> {id(attr_value)} "
